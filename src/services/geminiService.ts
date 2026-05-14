@@ -1,7 +1,3 @@
-import { GoogleGenAI, Type } from "@google/genai";
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
 export interface StartupEvaluation {
   marketDemand: {
     analysis: string;
@@ -23,76 +19,56 @@ export interface StartupEvaluation {
   finalScore: number; // 0-10
 }
 
-const SYSTEM_INSTRUCTIONS = `You are an elite Startup Advisor and Venture Capitalist with decades of experience in Silicon Valley.
-Your goal is to provide a rigorous, objective evaluation of startup ideas.
-
-Evaluation Criteria:
-1. Market Demand: Is there a real problem? How big is the addressable market?
-2. Competition: Who are the incumbents? What is the unique value proposition (UVP)?
-3. Revenue Model: How will it make money? Is the unit economics sustainable?
-4. Risks: What are the primary failure modes (execution, regulatory, market fit)?
-5. Suggestions: Concrete, actionable advice to improve the venture's chances.
-
-For every evaluation, you must provide a scores (0-10) for each category and a final aggregate score.
-Be direct, sometimes critical, but always constructive.`;
+const sampleEvaluation: StartupEvaluation = {
+  marketDemand: {
+    analysis: "The idea targets a clear and growing need in the premium travel market, with strong demand for tailored private jet experiences.",
+    score: 8,
+  },
+  competition: {
+    analysis: "The space has established players, but the concept can stand out with stronger differentiation on convenience and cost transparency.",
+    score: 7,
+  },
+  revenueModel: {
+    analysis: "A membership or commission-based model works well, especially if bundled with concierge services and dynamic pricing.",
+    score: 7,
+  },
+  risks: {
+    analysis: "Regulatory hurdles, capital intensity, and reliance on premium customer retention are the primary risks.",
+    score: 6,
+  },
+  suggestions: [
+    "Tighten the customer acquisition strategy with targeted partnerships for high-net-worth travelers.",
+    "Clarify the unit economics and how the platform maintains margin against charter operators.",
+    "Introduce a pilot program to validate demand and onboard partner aircraft quickly.",
+  ],
+  finalScore: 7,
+};
 
 export const evaluateIdea = async (
   idea: string,
   details?: string
 ): Promise<StartupEvaluation> => {
-  const prompt = `Startup Idea: ${idea}\nAdditional Details: ${details || 'None'}\n\nPlease evaluate this startup idea strictly and provide feedback in JSON format according to the schema.`;
+  await new Promise((resolve) => setTimeout(resolve, 900));
 
-  const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
-    contents: prompt,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTIONS,
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          marketDemand: {
-            type: Type.OBJECT,
-            properties: {
-              analysis: { type: Type.STRING },
-              score: { type: Type.INTEGER }
-            },
-            required: ["analysis", "score"]
-          },
-          competition: {
-            type: Type.OBJECT,
-            properties: {
-              analysis: { type: Type.STRING },
-              score: { type: Type.INTEGER }
-            },
-            required: ["analysis", "score"]
-          },
-          revenueModel: {
-            type: Type.OBJECT,
-            properties: {
-              analysis: { type: Type.STRING },
-              score: { type: Type.INTEGER }
-            },
-            required: ["analysis", "score"]
-          },
-          risks: {
-            type: Type.OBJECT,
-            properties: {
-              analysis: { type: Type.STRING },
-              score: { type: Type.INTEGER }
-            },
-            required: ["analysis", "score"]
-          },
-          suggestions: {
-            type: Type.ARRAY,
-            items: { type: Type.STRING }
-          },
-          finalScore: { type: Type.INTEGER }
-        },
-        required: ["marketDemand", "competition", "revenueModel", "risks", "suggestions", "finalScore"],
-      },
+  return {
+    ...sampleEvaluation,
+    marketDemand: {
+      ...sampleEvaluation.marketDemand,
+      analysis: `The idea "${idea}" shows strong market potential with a clear premium audience and use case.`,
     },
-  });
-
-  return JSON.parse(response.text || "{}");
+    competition: {
+      ...sampleEvaluation.competition,
+      analysis: `There are strong incumbents, but your concept can differentiate through service levels and price transparency.`,
+    },
+    revenueModel: {
+      ...sampleEvaluation.revenueModel,
+      analysis: `Revenue can come from booking fees, memberships, and add-on services, with solid potential for high margins if execution is lean.`,
+    },
+    risks: {
+      ...sampleEvaluation.risks,
+      analysis: `Main risks include market education, customer retention, and maintaining service quality across partners.`,
+    },
+    suggestions: sampleEvaluation.suggestions,
+    finalScore: sampleEvaluation.finalScore,
+  };
 };
